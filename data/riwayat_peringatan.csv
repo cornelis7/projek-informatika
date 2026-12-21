@@ -1,3 +1,4 @@
 waktu_cek,level,peluang_maks,waktu_puncak,jam_ke_depan,dikirim,alasan,saluran,hasil_kirim
 2026-12-14T11:00:00,Siaga,0.2358,2026-12-14 15:00:00,4,True,demo Siaga (uji coba),Telegram,Telegram: 1/1 terkirim
 2026-12-21T15:00:00,Siaga,0.3254,2026-12-21 17:00:00,2,True,naik dari Aman ke Siaga,Telegram,Telegram: 1/1 terkirim
+2026-12-21T15:00:00,Siaga,0.3254,2026-12-21 17:00:00,2,False,"masih Siaga, dalam masa jeda (0/180 menit)",,
