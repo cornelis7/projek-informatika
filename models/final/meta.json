@@ -1,0 +1,32 @@
+{
+  "variabel": [
+    "suhu",
+    "kelembaban",
+    "curah_hujan",
+    "kec_angin",
+    "tekanan",
+    "tutupan_awan"
+  ],
+  "target": [
+    "suhu",
+    "kelembaban",
+    "curah_hujan",
+    "kec_angin"
+  ],
+  "window_jam": 24,
+  "n_fitur": 148,
+  "ambang_hujan_mm": 1.0,
+  "periode_uji": [
+    "2026-03-13 20:00:00",
+    "2026-12-08 23:00:00"
+  ],
+  "n_sampel": {
+    "latih": 30257,
+    "val": 6484,
+    "uji": 6484
+  },
+  "xgboost_versi": "3.4.1",
+  "dilatih_pada": "2026-12-14 15:50",
+  "mode_cepat": false,
+  "horizon_maks": 24
+}

@@ -1,0 +1,17 @@
+Model,Target,MAE,RMSE
+Naif (nilai terakhir),suhu,1.9616,2.4705
+Naif (nilai terakhir),kelembaban,9.1034,11.912
+Naif (nilai terakhir),curah_hujan,0.1725,0.7018
+Naif (nilai terakhir),kec_angin,0.8765,1.1368
+Linear Regression,suhu,0.6287,0.8446
+Linear Regression,kelembaban,4.2105,5.4979
+Linear Regression,curah_hujan,0.2014,0.5228
+Linear Regression,kec_angin,0.6757,0.8657
+XGBoost,suhu,0.5696,0.7694
+XGBoost,kelembaban,4.1629,5.5639
+XGBoost,curah_hujan,0.1628,0.5209
+XGBoost,kec_angin,0.6527,0.8319
+LSTM,suhu,0.7119,0.9214
+LSTM,kelembaban,4.4737,5.9165
+LSTM,curah_hujan,0.1585,0.5155
+LSTM,kec_angin,0.6991,0.902

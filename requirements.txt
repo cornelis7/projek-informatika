@@ -1,0 +1,8 @@
+# Dependensi untuk dashboard (Streamlit Cloud) dan notifikasi (GitHub Actions).
+# Dependensi pelatihan model ada di requirements-train.txt.
+streamlit
+pandas
+numpy
+plotly
+xgboost
+requests

@@ -1,0 +1,25 @@
+{
+  "variabel": [
+    "suhu",
+    "kelembaban",
+    "curah_hujan",
+    "kec_angin",
+    "tekanan",
+    "tutupan_awan"
+  ],
+  "target": [
+    "suhu",
+    "kelembaban",
+    "curah_hujan",
+    "kec_angin"
+  ],
+  "window_jam": 24,
+  "horizon_jam": 3,
+  "pembagian": {
+    "latih": 0.7,
+    "val": 0.15,
+    "uji": 0.15
+  },
+  "n_fitur_tabular": 148,
+  "n_sampel_uji": 6347
+}

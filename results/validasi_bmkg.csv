@@ -1,0 +1,9 @@
+Stasiun,Variabel,Satuan,N bulan,Rata-rata BMKG,Rata-rata Open-Meteo,MAE,Bias (OM - BMKG),Korelasi
+96835 - Stasiun Klimatologi Jaw,Suhu rata-rata,°C,24,28.39,27.72,0.7,-0.67,0.909
+96835 - Stasiun Klimatologi Jaw,Kelembapan rata-rata,%,24,76.7,75.09,2.75,-1.61,0.947
+96835 - Stasiun Klimatologi Jaw,Kecepatan angin rata-rata,m/s,24,2.1,2.32,0.34,0.22,0.634
+96835 - Stasiun Klimatologi Jaw,Curah hujan total,mm/bulan,24,208.48,150.82,77.87,-57.66,0.763
+96837 - Stasiun Meteorologi Mar,Suhu rata-rata,°C,24,28.64,27.72,0.95,-0.92,0.801
+96837 - Stasiun Meteorologi Mar,Kelembapan rata-rata,%,24,74.69,75.09,2.5,0.39,0.937
+96837 - Stasiun Meteorologi Mar,Kecepatan angin rata-rata,m/s,24,2.18,2.32,0.29,0.14,0.908
+96837 - Stasiun Meteorologi Mar,Curah hujan total,mm/bulan,24,183.61,150.82,53.48,-32.79,0.861

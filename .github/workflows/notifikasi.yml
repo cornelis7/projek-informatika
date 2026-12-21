@@ -1,0 +1,41 @@
+name: Peringatan Dini Hujan (Telegram)
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notifikasi
+  cancel-in-progress: false
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang dependensi
+        run: pip install pandas numpy requests xgboost
+
+      - name: Cek prakiraan dan kirim peringatan
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FONNTE_TOKEN: ${{ secrets.FONNTE_TOKEN }}
+          WHATSAPP_TARGET: ${{ secrets.WHATSAPP_TARGET }}
+        run: python notifikasi.py --sekali
+
+      - name: Simpan riwayat dan status ke repositori
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/riwayat_peringatan.csv data/status_notifikasi.json
+          git diff --cached --quiet || (git commit -m "Update riwayat peringatan [skip ci]" && git push)

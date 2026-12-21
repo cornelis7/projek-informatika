@@ -1,0 +1,5 @@
+Target;MAE;RMSE;R²
+suhu;0.366;0.5341;0.959
+kelembaban;24.502;33.632;0.9458
+curah_hujan;0.2639;0.7281;0.273
+kec_angin;0.8322;1.071;0.4736

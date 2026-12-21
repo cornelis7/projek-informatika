@@ -1,0 +1,5 @@
+Target,Model,MAE,RMSE
+curah_hujan,LSTM,0.1585,0.5155
+kec_angin,XGBoost,0.6527,0.8319
+kelembaban,XGBoost,4.1629,5.5639
+suhu,XGBoost,0.5696,0.7694

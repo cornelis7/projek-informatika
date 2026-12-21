@@ -1,0 +1,12 @@
+Accuracy: 0.7356
+
+              precision    recall  f1-score   support
+
+     Berawan       0.73      0.88      0.80      4580
+       Cerah       0.33      0.08      0.13       825
+ Hujan Lebat       0.00      0.00      0.00        21
+Hujan Ringan       0.79      0.68      0.73      2389
+
+    accuracy                           0.74      7815
+   macro avg       0.46      0.41      0.42      7815
+weighted avg       0.70      0.74      0.71      7815

@@ -1,0 +1,7 @@
+# Dependensi tambahan untuk skrip pelatihan dan evaluasi model di komputer lokal.
+-r requirements.txt
+joblib
+scikit-learn
+openpyxl
+matplotlib
+tensorflow

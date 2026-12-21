@@ -1,0 +1,16 @@
+# Lingkungan virtual & cache
+.venv/
+__pycache__/
+*.pyc
+
+# Rahasia (JANGAN diunggah)
+.env
+.streamlit/secrets.toml
+
+# Model lama / tidak dipakai dashboard
+models/*.joblib
+models/perbandingan/
+
+# Data arsip yang tidak dibutuhkan aplikasi
+data/backup/
+data/bmkg/

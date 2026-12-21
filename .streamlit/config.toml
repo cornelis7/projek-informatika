@@ -1,0 +1,22 @@
+# Dua tema disusun terpisah. Padanannya ada di PALET_TERANG dan PALET_GELAP pada dashboard.py,
+# jadi ubah warna di kedua tempat itu bersamaan.
+# Streamlit mengikuti pengaturan sistem; pengguna juga bisa memilih lewat menu ⋮ > Settings.
+
+[theme.light]
+primaryColor = "#1F3A5F"
+backgroundColor = "#F4F1EA"
+secondaryBackgroundColor = "#ECE7DB"
+textColor = "#1F2933"
+
+[theme.dark]
+primaryColor = "#8DB5EA"
+backgroundColor = "#0E131A"
+secondaryBackgroundColor = "#141A23"
+textColor = "#E9E5DB"
+borderColor = "#2B3544"
+linkColor = "#8DB5EA"
+dataframeBorderColor = "#2B3544"
+dataframeHeaderBackgroundColor = "#1A222D"
+
+[browser]
+gatherUsageStats = false

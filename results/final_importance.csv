@@ -1,0 +1,176 @@
+Horizon,Model,Variabel,Penting
+1,Regresi: suhu,curah_hujan,0.03787621483206749
+1,Regresi: suhu,kec_angin,0.02019314467906952
+1,Regresi: suhu,kelembaban,0.09279824048280716
+1,Regresi: suhu,suhu,0.7424895763397217
+1,Regresi: suhu,tekanan,0.021703261882066727
+1,Regresi: suhu,tutupan_awan,0.01827440969645977
+1,Regresi: suhu,waktu (jam & bulan),0.06666510552167892
+1,Regresi: kelembaban,curah_hujan,0.04015708714723587
+1,Regresi: kelembaban,kec_angin,0.022784927859902382
+1,Regresi: kelembaban,kelembaban,0.7266800403594971
+1,Regresi: kelembaban,suhu,0.1388711929321289
+1,Regresi: kelembaban,tekanan,0.02053084410727024
+1,Regresi: kelembaban,tutupan_awan,0.01871509850025177
+1,Regresi: kelembaban,waktu (jam & bulan),0.03226086124777794
+1,Regresi: curah_hujan,curah_hujan,0.19944925606250763
+1,Regresi: curah_hujan,kec_angin,0.13767686486244202
+1,Regresi: curah_hujan,kelembaban,0.14248454570770264
+1,Regresi: curah_hujan,suhu,0.22905728220939636
+1,Regresi: curah_hujan,tekanan,0.12327612936496735
+1,Regresi: curah_hujan,tutupan_awan,0.14054590463638306
+1,Regresi: curah_hujan,waktu (jam & bulan),0.02751006744801998
+1,Regresi: kec_angin,curah_hujan,0.059346359223127365
+1,Regresi: kec_angin,kec_angin,0.5017080903053284
+1,Regresi: kec_angin,kelembaban,0.09565765410661697
+1,Regresi: kec_angin,suhu,0.1713142991065979
+1,Regresi: kec_angin,tekanan,0.07054723054170609
+1,Regresi: kec_angin,tutupan_awan,0.05548504367470741
+1,Regresi: kec_angin,waktu (jam & bulan),0.0459413081407547
+1,Klasifikasi: peluang hujan,curah_hujan,0.25351133942604065
+1,Klasifikasi: peluang hujan,kec_angin,0.11339166015386581
+1,Klasifikasi: peluang hujan,kelembaban,0.19914574921131134
+1,Klasifikasi: peluang hujan,suhu,0.15769967436790466
+1,Klasifikasi: peluang hujan,tekanan,0.10977769643068314
+1,Klasifikasi: peluang hujan,tutupan_awan,0.13341456651687622
+1,Klasifikasi: peluang hujan,waktu (jam & bulan),0.03305935114622116
+3,Regresi: suhu,curah_hujan,0.07942666113376617
+3,Regresi: suhu,kec_angin,0.023250438272953033
+3,Regresi: suhu,kelembaban,0.06466488540172577
+3,Regresi: suhu,suhu,0.7303405404090881
+3,Regresi: suhu,tekanan,0.026177532970905304
+3,Regresi: suhu,tutupan_awan,0.025848351418972015
+3,Regresi: suhu,waktu (jam & bulan),0.05029157176613808
+3,Regresi: kelembaban,curah_hujan,0.08110831677913666
+3,Regresi: kelembaban,kec_angin,0.02420208603143692
+3,Regresi: kelembaban,kelembaban,0.7223257422447205
+3,Regresi: kelembaban,suhu,0.06688261032104492
+3,Regresi: kelembaban,tekanan,0.02616341970860958
+3,Regresi: kelembaban,tutupan_awan,0.0263096671551466
+3,Regresi: kelembaban,waktu (jam & bulan),0.05300818011164665
+3,Regresi: curah_hujan,curah_hujan,0.16607800126075745
+3,Regresi: curah_hujan,kec_angin,0.131357342004776
+3,Regresi: curah_hujan,kelembaban,0.1452159881591797
+3,Regresi: curah_hujan,suhu,0.21431460976600647
+3,Regresi: curah_hujan,tekanan,0.15937556326389313
+3,Regresi: curah_hujan,tutupan_awan,0.1466531902551651
+3,Regresi: curah_hujan,waktu (jam & bulan),0.037005215883255005
+3,Regresi: kec_angin,curah_hujan,0.06107014790177345
+3,Regresi: kec_angin,kec_angin,0.4382806718349457
+3,Regresi: kec_angin,kelembaban,0.11613845825195312
+3,Regresi: kec_angin,suhu,0.17824435234069824
+3,Regresi: kec_angin,tekanan,0.07243792712688446
+3,Regresi: kec_angin,tutupan_awan,0.051663488149642944
+3,Regresi: kec_angin,waktu (jam & bulan),0.08216492831707001
+3,Klasifikasi: peluang hujan,curah_hujan,0.16358453035354614
+3,Klasifikasi: peluang hujan,kec_angin,0.10551174730062485
+3,Klasifikasi: peluang hujan,kelembaban,0.2829380929470062
+3,Klasifikasi: peluang hujan,suhu,0.15287497639656067
+3,Klasifikasi: peluang hujan,tekanan,0.12793904542922974
+3,Klasifikasi: peluang hujan,tutupan_awan,0.1139671579003334
+3,Klasifikasi: peluang hujan,waktu (jam & bulan),0.053184397518634796
+6,Regresi: suhu,curah_hujan,0.06699074804782867
+6,Regresi: suhu,kec_angin,0.026995088905096054
+6,Regresi: suhu,kelembaban,0.09093373268842697
+6,Regresi: suhu,suhu,0.6881870031356812
+6,Regresi: suhu,tekanan,0.03160025551915169
+6,Regresi: suhu,tutupan_awan,0.03301020711660385
+6,Regresi: suhu,waktu (jam & bulan),0.0622829794883728
+6,Regresi: kelembaban,curah_hujan,0.09324692189693451
+6,Regresi: kelembaban,kec_angin,0.031046012416481972
+6,Regresi: kelembaban,kelembaban,0.7018017768859863
+6,Regresi: kelembaban,suhu,0.06125339865684509
+6,Regresi: kelembaban,tekanan,0.03622717037796974
+6,Regresi: kelembaban,tutupan_awan,0.037333808839321136
+6,Regresi: kelembaban,waktu (jam & bulan),0.03909091651439667
+6,Regresi: curah_hujan,curah_hujan,0.12264611572027206
+6,Regresi: curah_hujan,kec_angin,0.1550087183713913
+6,Regresi: curah_hujan,kelembaban,0.19270843267440796
+6,Regresi: curah_hujan,suhu,0.16952894628047943
+6,Regresi: curah_hujan,tekanan,0.15419228374958038
+6,Regresi: curah_hujan,tutupan_awan,0.16209737956523895
+6,Regresi: curah_hujan,waktu (jam & bulan),0.043818145990371704
+6,Regresi: kec_angin,curah_hujan,0.06714114546775818
+6,Regresi: kec_angin,kec_angin,0.48329660296440125
+6,Regresi: kec_angin,kelembaban,0.10285411775112152
+6,Regresi: kec_angin,suhu,0.1458708643913269
+6,Regresi: kec_angin,tekanan,0.07848652452230453
+6,Regresi: kec_angin,tutupan_awan,0.05727127939462662
+6,Regresi: kec_angin,waktu (jam & bulan),0.06507939845323563
+6,Klasifikasi: peluang hujan,curah_hujan,0.10875627398490906
+6,Klasifikasi: peluang hujan,kec_angin,0.10007637739181519
+6,Klasifikasi: peluang hujan,kelembaban,0.3665543496608734
+6,Klasifikasi: peluang hujan,suhu,0.1489335000514984
+6,Klasifikasi: peluang hujan,tekanan,0.1225777193903923
+6,Klasifikasi: peluang hujan,tutupan_awan,0.11289104074239731
+6,Klasifikasi: peluang hujan,waktu (jam & bulan),0.040210794657468796
+12,Regresi: suhu,curah_hujan,0.044182345271110535
+12,Regresi: suhu,kec_angin,0.038057345896959305
+12,Regresi: suhu,kelembaban,0.09354641288518906
+12,Regresi: suhu,suhu,0.6851779818534851
+12,Regresi: suhu,tekanan,0.04372425749897957
+12,Regresi: suhu,tutupan_awan,0.03829192370176315
+12,Regresi: suhu,waktu (jam & bulan),0.05701977759599686
+12,Regresi: kelembaban,curah_hujan,0.05196043848991394
+12,Regresi: kelembaban,kec_angin,0.034232594072818756
+12,Regresi: kelembaban,kelembaban,0.7379620671272278
+12,Regresi: kelembaban,suhu,0.06163021922111511
+12,Regresi: kelembaban,tekanan,0.04240550845861435
+12,Regresi: kelembaban,tutupan_awan,0.03636758401989937
+12,Regresi: kelembaban,waktu (jam & bulan),0.0354415625333786
+12,Regresi: curah_hujan,curah_hujan,0.09432535618543625
+12,Regresi: curah_hujan,kec_angin,0.16115467250347137
+12,Regresi: curah_hujan,kelembaban,0.216675266623497
+12,Regresi: curah_hujan,suhu,0.12879690527915955
+12,Regresi: curah_hujan,tekanan,0.17878207564353943
+12,Regresi: curah_hujan,tutupan_awan,0.1731206476688385
+12,Regresi: curah_hujan,waktu (jam & bulan),0.047145090997219086
+12,Regresi: kec_angin,curah_hujan,0.07773009687662125
+12,Regresi: kec_angin,kec_angin,0.45488592982292175
+12,Regresi: kec_angin,kelembaban,0.10054384917020798
+12,Regresi: kec_angin,suhu,0.13699457049369812
+12,Regresi: kec_angin,tekanan,0.0879226103425026
+12,Regresi: kec_angin,tutupan_awan,0.0668674185872078
+12,Regresi: kec_angin,waktu (jam & bulan),0.07505546510219574
+12,Klasifikasi: peluang hujan,curah_hujan,0.0871438980102539
+12,Klasifikasi: peluang hujan,kec_angin,0.08684886991977692
+12,Klasifikasi: peluang hujan,kelembaban,0.4136277437210083
+12,Klasifikasi: peluang hujan,suhu,0.16136467456817627
+12,Klasifikasi: peluang hujan,tekanan,0.1040748879313469
+12,Klasifikasi: peluang hujan,tutupan_awan,0.10578441619873047
+12,Klasifikasi: peluang hujan,waktu (jam & bulan),0.041155483573675156
+24,Regresi: suhu,curah_hujan,0.040151018649339676
+24,Regresi: suhu,kec_angin,0.042404547333717346
+24,Regresi: suhu,kelembaban,0.11437175422906876
+24,Regresi: suhu,suhu,0.667194128036499
+24,Regresi: suhu,tekanan,0.05236220359802246
+24,Regresi: suhu,tutupan_awan,0.03777492791414261
+24,Regresi: suhu,waktu (jam & bulan),0.04574141651391983
+24,Regresi: kelembaban,curah_hujan,0.03716830536723137
+24,Regresi: kelembaban,kec_angin,0.03852914646267891
+24,Regresi: kelembaban,kelembaban,0.715901255607605
+24,Regresi: kelembaban,suhu,0.07886853814125061
+24,Regresi: kelembaban,tekanan,0.05153128504753113
+24,Regresi: kelembaban,tutupan_awan,0.0406629852950573
+24,Regresi: kelembaban,waktu (jam & bulan),0.037338484078645706
+24,Regresi: curah_hujan,curah_hujan,0.1331206113100052
+24,Regresi: curah_hujan,kec_angin,0.16762207448482513
+24,Regresi: curah_hujan,kelembaban,0.1941836029291153
+24,Regresi: curah_hujan,suhu,0.15758764743804932
+24,Regresi: curah_hujan,tekanan,0.18823379278182983
+24,Regresi: curah_hujan,tutupan_awan,0.11275274306535721
+24,Regresi: curah_hujan,waktu (jam & bulan),0.04649949073791504
+24,Regresi: kec_angin,curah_hujan,0.09428702294826508
+24,Regresi: kec_angin,kec_angin,0.3736165463924408
+24,Regresi: kec_angin,kelembaban,0.11010852456092834
+24,Regresi: kec_angin,suhu,0.1366725116968155
+24,Regresi: kec_angin,tekanan,0.09596893191337585
+24,Regresi: kec_angin,tutupan_awan,0.08775172382593155
+24,Regresi: kec_angin,waktu (jam & bulan),0.10159473121166229
+24,Klasifikasi: peluang hujan,curah_hujan,0.13662098348140717
+24,Klasifikasi: peluang hujan,kec_angin,0.08617907762527466
+24,Klasifikasi: peluang hujan,kelembaban,0.31373801827430725
+24,Klasifikasi: peluang hujan,suhu,0.16236670315265656
+24,Klasifikasi: peluang hujan,tekanan,0.11285476386547089
+24,Klasifikasi: peluang hujan,tutupan_awan,0.13931162655353546
+24,Klasifikasi: peluang hujan,waktu (jam & bulan),0.048928894102573395
