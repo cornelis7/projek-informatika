@@ -75,7 +75,15 @@ def muat_env(path=".env"):
 
 
 def daftar_chat_id():
-    return [c.strip() for c in os.environ.get("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+    daftar = [c.strip() for c in os.environ.get("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+    try:
+        for c in baca_state().get("pelanggan", []):
+            c = str(c).strip()
+            if c and c not in daftar:
+                daftar.append(c)
+    except Exception:
+        pass
+    return daftar
 
 
 def target_whatsapp():
@@ -273,6 +281,38 @@ def simpan_state(state):
         json.dump(state, f, indent=2, ensure_ascii=False)
 
 
+def perbarui_pelanggan():
+    """Daftarkan otomatis siapa pun yang sudah menyapa bot (Start/kirim pesan) di Telegram.
+    Chat yang ditemukan disimpan di state (`pelanggan`), lalu ikut menerima peringatan.
+    Mengembalikan daftar chat ID yang baru ditambahkan."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return []
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates",
+                         params={"limit": 100, "timeout": 0}, timeout=20)
+        data = r.json()
+    except Exception:
+        return []
+    if not data.get("ok", False):
+        return []
+    ditemukan = []
+    for u in data.get("result", []):
+        for kunci in ("message", "edited_message", "channel_post", "my_chat_member"):
+            m = u.get(kunci)
+            if m and "chat" in m:
+                cid = str(m["chat"]["id"])
+                if cid not in ditemukan:
+                    ditemukan.append(cid)
+    state = baca_state()
+    lama = [str(x) for x in state.get("pelanggan", [])]
+    baru = [cid for cid in ditemukan if cid not in lama]
+    if baru:
+        state["pelanggan"] = lama + baru
+        simpan_state(state)
+    return baru
+
+
 def catat_riwayat(baris):
     os.makedirs(os.path.dirname(konfig.FILE_RIWAYAT) or ".", exist_ok=True)
     pd.DataFrame([baris], columns=KOLOM_RIWAYAT).to_csv(
@@ -328,6 +368,11 @@ def periksa_dan_kirim(simulasi=False, demo=None):
     sekarang, ambang = live["sekarang"], meta["ambang_hujan_mm"]
     if demo:
         status = {**status, "level": demo}
+
+    if not simulasi:
+        baru = perbarui_pelanggan()
+        if baru:
+            print(f"Pelanggan Telegram baru terdaftar: {', '.join(baru)}")
 
     state = baca_state()
     if demo:
