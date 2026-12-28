@@ -31,3 +31,5 @@ waktu_cek,level,peluang_maks,waktu_puncak,jam_ke_depan,dikirim,alasan,saluran,ha
 2026-12-28T06:00:00,Aman,0.1173,2026-12-28 12:00:00,6,False,aman,,
 2026-12-28T12:00:00,Siaga,0.5116,2026-12-28 13:00:00,1,True,naik dari Aman ke Siaga,Telegram,Telegram: 1/1 terkirim
 2026-12-28T13:00:00,Siaga,0.3254,2026-12-28 15:00:00,2,False,"masih Siaga, dalam masa jeda (60/180 menit)",,
+2026-12-28T14:00:00,Waspada,0.2903,2026-12-28 15:00:00,1,False,turun dari Siaga ke Waspada (tidak dikirim),,
+2026-12-28T14:00:00,Waspada,0.2903,2026-12-28 15:00:00,1,False,"masih Waspada, dalam masa jeda (120/180 menit)",,

@@ -586,6 +586,30 @@ def jalankan_loop(simulasi=False):
         print("\nDihentikan.")
 
 
+def jalankan_bot(poll_detik=2):
+    """Bot interaktif: balas perintah Telegram dalam ~poll_detik detik + cek peringatan berkala."""
+    print(f"Mode bot: memproses perintah Telegram tiap {poll_detik} detik dan cek peringatan "
+          f"tiap {konfig.INTERVAL_CEK_MENIT} menit. Tekan Ctrl+C untuk berhenti.")
+    terakhir_cek = 0.0
+    try:
+        while True:
+            try:
+                baru = proses_perintah()
+                if baru:
+                    print(f"Pelanggan Telegram baru terdaftar: {', '.join(baru)}")
+            except Exception as e:
+                print(f"[GALAT perintah] {type(e).__name__}: {e}")
+            if time.time() - terakhir_cek >= konfig.INTERVAL_CEK_MENIT * 60:
+                try:
+                    periksa_dan_kirim()
+                except Exception as e:
+                    print(f"[GALAT cek] {type(e).__name__}: {e}")
+                terakhir_cek = time.time()
+            time.sleep(poll_detik)
+    except KeyboardInterrupt:
+        print("\nDihentikan.")
+
+
 # ─── 7. Perintah bantu ────────────────────────────────────────────────────────
 def cari_chat_id():
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -639,6 +663,7 @@ def main():
     g = p.add_mutually_exclusive_group()
     g.add_argument("--sekali", action="store_true", help="cek sekali lalu selesai (bawaan)")
     g.add_argument("--loop", action="store_true", help="cek terus-menerus")
+    g.add_argument("--bot", action="store_true", help="bot interaktif: balas perintah Telegram + cek berkala")
     g.add_argument("--uji", action="store_true", help="kirim pesan uji")
     g.add_argument("--demo", choices=["Waspada", "Siaga"], help="kirim contoh pesan peringatan berlabel UJI COBA")
     g.add_argument("--cari-chat-id", action="store_true", help="cari ID chat Telegram")
@@ -662,6 +687,8 @@ def main():
     if not prakiraan.model_tersedia():
         print("Model belum ada. Jalankan python latih_final.py lebih dulu (atau ekstrak models/final).")
         return
+    if a.bot:
+        return jalankan_bot()
     if a.loop:
         return jalankan_loop(simulasi=a.simulasi)
     periksa_dan_kirim(simulasi=a.simulasi, demo=a.demo)
