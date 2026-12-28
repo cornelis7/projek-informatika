@@ -14,3 +14,6 @@ models/perbandingan/
 # Data arsip yang tidak dibutuhkan aplikasi
 data/backup/
 data/bmkg/
+
+# Cloudflare Wrangler
+.wrangler/
