@@ -324,35 +324,153 @@ def simpan_state(state):
         json.dump(state, f, indent=2, ensure_ascii=False)
 
 
-def perbarui_pelanggan():
-    """Daftarkan otomatis siapa pun yang sudah menyapa bot (Start/kirim pesan) di Telegram.
-    Chat yang ditemukan disimpan di state (`pelanggan`), lalu ikut menerima peringatan.
-    Mengembalikan daftar chat ID yang baru ditambahkan."""
+PERINTAH_BOT = [
+    ("start", "Daftar dan mulai menerima peringatan"),
+    ("status", "Status peringatan terakhir"),
+    ("simulasi", "Simulasi prakiraan sekarang (tanpa mengirim peringatan)"),
+    ("prakiraan", "Sama dengan /simulasi"),
+    ("uji", "Kirim pesan uji"),
+    ("bantuan", "Daftar perintah"),
+]
+
+
+def _kirim_ke(chat_id, pesan):
+    """Kirim satu pesan ke satu chat tertentu (balasan perintah)."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return False
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                          data={"chat_id": str(chat_id), "text": pesan, "disable_web_page_preview": "true"},
+                          timeout=20)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+def atur_menu_bot():
+    """Daftarkan daftar perintah agar muncul di menu Telegram."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return
+    try:
+        requests.post(f"https://api.telegram.org/bot{token}/setMyCommands",
+                      json={"commands": [{"command": c, "description": d} for c, d in PERINTAH_BOT]},
+                      timeout=20)
+    except Exception:
+        pass
+
+
+def _teks_bantuan():
+    return "Perintah yang tersedia:\n" + "\n".join(f"/{c} — {d}" for c, d in PERINTAH_BOT)
+
+
+def _teks_status():
+    state = baca_state()
+    teks = f"Status peringatan tersimpan: {state.get('level', 'Aman')}."
+    rw = baca_riwayat()
+    if rw is not None and len(rw):
+        r = rw.iloc[-1]
+        try:
+            waktu = _tanggal(r["waktu_cek"])
+        except Exception:
+            waktu = str(r["waktu_cek"])
+        try:
+            peluang = f"{float(r['peluang_maks']) * 100:.0f}%"
+        except Exception:
+            peluang = "-"
+        teks += f"\nPengecekan terakhir: {waktu} WIB — {r['level']}"
+        if peluang != "-":
+            teks += f" (peluang hujan {peluang})"
+    else:
+        teks += "\nBelum ada riwayat pengecekan."
+    return teks
+
+
+def _teks_simulasi():
+    if not prakiraan.model_tersedia():
+        return "Model prakiraan belum ada."
+    try:
+        model = prakiraan.muat_model()
+        meta = model["meta"]
+        live = prakiraan.ambil_data_terkini(meta["variabel"])
+        pr = prakiraan.prakirakan(model, live["riwayat"])
+        status = prakiraan.tentukan_status(pr)
+        return susun_pesan("pratinjau", status, pr, meta["ambang_hujan_mm"], live["sekarang"])
+    except Exception as e:
+        return f"Gagal membuat simulasi: {type(e).__name__}: {e}"
+
+
+def _balasan_perintah(perintah):
+    if perintah in ("start", "mulai"):
+        return "Halo! Anda terdaftar menerima peringatan dini hujan Semarang.\n\n" + _teks_bantuan()
+    if perintah in ("bantuan", "help", "menu"):
+        return _teks_bantuan()
+    if perintah == "status":
+        return _teks_status()
+    if perintah == "uji":
+        return pesan_uji()
+    if perintah in ("simulasi", "prakiraan", "cuaca"):
+        return _teks_simulasi()
+    return None
+
+
+def proses_perintah():
+    """Ambil pesan Telegram yang masuk, daftarkan pengirim baru, dan balas perintah (/simulasi, dll.).
+    Mengembalikan daftar chat ID pelanggan baru."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         return []
+    atur_menu_bot()
+    state = baca_state()
     try:
-        r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates",
-                         params={"limit": 100, "timeout": 0}, timeout=20)
+        offset = int(state.get("update_offset") or 0)
+    except Exception:
+        offset = 0
+    params = {"limit": 100, "timeout": 0}
+    if offset:
+        params["offset"] = offset
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", params=params, timeout=20)
         data = r.json()
     except Exception:
         return []
     if not data.get("ok", False):
         return []
-    ditemukan = []
-    for u in data.get("result", []):
+    updates = data.get("result", [])
+    if not updates:
+        return []
+    pelanggan = [str(x) for x in state.get("pelanggan", [])]
+    baru, offset_baru = [], offset
+    for u in updates:
+        uid = u.get("update_id")
+        if isinstance(uid, int) and uid >= offset_baru:
+            offset_baru = uid + 1
+        m = None
         for kunci in ("message", "edited_message", "channel_post", "my_chat_member"):
             m = u.get(kunci)
-            if m and "chat" in m:
-                cid = str(m["chat"]["id"])
-                if cid not in ditemukan:
-                    ditemukan.append(cid)
-    state = baca_state()
-    lama = [str(x) for x in state.get("pelanggan", [])]
-    baru = [cid for cid in ditemukan if cid not in lama]
-    if baru:
-        state["pelanggan"] = lama + baru
-        simpan_state(state)
+            if m:
+                break
+        if not m or "chat" not in m:
+            continue
+        chat_id = str(m["chat"]["id"])
+        if chat_id not in pelanggan:
+            pelanggan.append(chat_id)
+            baru.append(chat_id)
+        teks = (m.get("text") or "").strip()
+        perintah = None
+        if teks.startswith("/"):
+            perintah = teks.split()[0].split("@", 1)[0][1:].lower()
+        if perintah:
+            balasan = _balasan_perintah(perintah)
+            if balasan is None:
+                balasan = f"Perintah /{perintah} tidak dikenal.\n\n" + _teks_bantuan()
+            _kirim_ke(chat_id, balasan)
+        elif chat_id in baru:
+            _kirim_ke(chat_id, "Halo! Anda terdaftar menerima peringatan dini hujan Semarang.\n\n" + _teks_bantuan())
+    state["pelanggan"] = pelanggan
+    state["update_offset"] = offset_baru
+    simpan_state(state)
     return baru
 
 
@@ -413,7 +531,7 @@ def periksa_dan_kirim(simulasi=False, demo=None):
         status = {**status, "level": demo}
 
     if not simulasi:
-        baru = perbarui_pelanggan()
+        baru = proses_perintah()
         if baru:
             print(f"Pelanggan Telegram baru terdaftar: {', '.join(baru)}")
 
@@ -525,6 +643,7 @@ def main():
     g.add_argument("--demo", choices=["Waspada", "Siaga"], help="kirim contoh pesan peringatan berlabel UJI COBA")
     g.add_argument("--cari-chat-id", action="store_true", help="cari ID chat Telegram")
     g.add_argument("--status", action="store_true", help="tampilkan status dan riwayat singkat")
+    g.add_argument("--perintah", action="store_true", help="proses perintah Telegram yang masuk (tanpa cek cuaca)")
     p.add_argument("--simulasi", action="store_true", help="tampilkan saja, tanpa mengirim dan tanpa mencatat")
     a = p.parse_args()
 
@@ -535,6 +654,10 @@ def main():
     if a.uji:
         hasil = kirim_semua(pesan_uji())
         print(ringkas_hasil(hasil)[1])
+        return
+    if a.perintah:
+        baru = proses_perintah()
+        print(f"Perintah diproses. Pelanggan baru: {', '.join(baru) if baru else '-'}")
         return
     if not prakiraan.model_tersedia():
         print("Model belum ada. Jalankan python latih_final.py lebih dulu (atau ekstrak models/final).")
