@@ -28,6 +28,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
+import cuaca
 import konfig
 import notifikasi
 import prakiraan
@@ -143,6 +144,11 @@ st.markdown("""
   .sel-jam { display:inline-block; width: 62px; margin: 2px; padding: 6px 0; border-radius: 8px;
              text-align:center; font-size:0.78rem; color:#fff; }
   .catatan { font-size: 0.82rem; color: #8fb3c2; }
+  .strip-cuaca { display:grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap:6px; margin-bottom:8px; }
+  .ubin { background:#1a3a4a; color:#e8f4f8; border-radius:10px; padding:8px 4px; text-align:center;
+          font-size:0.76rem; border-bottom:4px solid #4caf50; }
+  .ubin .ikon { font-size:1.7rem; line-height:1.3; }
+  .ubin .nama { min-height:2.6em; font-weight:600; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -211,6 +217,52 @@ def kotak_status(s, ambang_mm):
                f"{label_jam(s['waktu_puncak'])} WIB ({s['jam_ke_depan']} jam lagi).")
     return (f'<div class="status-box status-{s["level"].lower()}">'
             f'<div class="status-judul">{judul}</div><div class="status-isi">{isi}</div></div>')
+
+
+WARNA_CUACA = {"cerah": "#ffd54f", "berawan": "#90a4ae", "gerimis": "#81d4fa",
+               "ringan": "#1e88e5", "lebat": "#7e57c2"}
+
+
+def persen_cuaca(r):
+    """Persen tiap kategori cuaca (jumlah 100) untuk satu baris prakiraan."""
+    return cuaca.persen_bulat([r[f"p_{k}"] for k, _, _ in cuaca.KELAS])
+
+
+def tampilkan_cuaca(pr):
+    """Cuaca jam berikutnya, ubin cuaca per jam, dan komposisi peluang tiap jam."""
+    if "p_cerah" not in pr.columns:
+        st.info("Kondisi cuaca (cerah, berawan, hujan) belum tersedia. Jalankan `python latih_cuaca.py`, "
+                "lalu tutup dan jalankan ulang dashboard.")
+        return
+    semua = [persen_cuaca(r) for _, r in pr.iterrows()]
+
+    pertama, p = pr.iloc[0], semua[0]
+    ikon, nama = cuaca.kondisi(p)
+    st.markdown(f'<div class="section-title">Cuaca pukul {label_jam(pertama["waktu"])} WIB: {ikon} {nama}</div>',
+                unsafe_allow_html=True)
+    for kol, (_, nama_k, ikon_k), n in zip(st.columns(len(cuaca.KELAS)), cuaca.KELAS, p):
+        kol.markdown(kartu(f"{ikon_k} {nama_k}", f"{n}%", "peluang"), unsafe_allow_html=True)
+
+    st.markdown('<div class="section-title">Cuaca per jam, 24 jam ke depan</div>', unsafe_allow_html=True)
+    ubin = []
+    for (_, r), persen in zip(pr.iterrows(), semua):
+        ikon, nama = cuaca.kondisi(persen)
+        warna = WARNA_LEVEL[prakiraan.level_dari_peluang(r["peluang_hujan"])]
+        ubin.append(f'<div class="ubin" style="border-color:{warna}"><b>{label_jam(r["waktu"])}</b>'
+                    f'<div class="ikon">{ikon}</div><div class="nama">{nama}</div>'
+                    f'{r["suhu"]:.0f}°C · hujan {sum(persen[cuaca.N_KERING:])}%</div>')
+    st.markdown(f'<div class="strip-cuaca">{"".join(ubin)}</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="section-title">Komposisi peluang cuaca tiap jam (total 100%)</div>',
+                unsafe_allow_html=True)
+    jam = [label_jam(t) for t in pr["waktu"]]
+    fig = go.Figure()
+    for i, (kunci, nama_k, _) in enumerate(cuaca.KELAS):
+        fig.add_trace(go.Bar(x=jam, y=[s[i] for s in semua], name=nama_k, marker_color=WARNA_CUACA[kunci],
+                             hovertemplate="%{x} WIB<br>" + nama_k + " %{y}%<extra></extra>"))
+    fig.update_layout(barmode="stack", height=340, yaxis_title="Peluang (%)", yaxis_range=[0, 100],
+                      legend=dict(orientation="h", y=1.15), **PLOTLY_THEME)
+    st.plotly_chart(fig, **LEBAR)
 
 
 def muat_prakiraan():
@@ -286,8 +338,13 @@ if page == "🌦️ Prakiraan":
         kartu_list.append(("Tekanan", f"{sk.tekanan:.0f}", "hPa"))
     if "tutupan_awan" in riwayat.columns:
         kartu_list.append(("Tutupan awan", f"{sk.tutupan_awan:.0f}", "%"))
+    if "tutupan_awan" in riwayat.columns:
+        _, nama_kini, ikon_kini = cuaca.KELAS[int(cuaca.beri_label(sk.curah_hujan, sk.tutupan_awan))]
+        st.markdown(f"#### {ikon_kini} {nama_kini}")
     for kol, (a, b, c) in zip(st.columns(len(kartu_list)), kartu_list):
         kol.markdown(kartu(a, b, c), unsafe_allow_html=True)
+
+    tampilkan_cuaca(pr)
 
     # Peluang hujan tiap jam
     st.markdown(f'<div class="section-title">Peluang hujan ≥ {ambang:g} mm/jam, tiap jam</div>',
@@ -336,11 +393,18 @@ if page == "🌦️ Prakiraan":
         tabel["Jam"] = tabel["waktu"].map(label_jam)
         tabel["Peluang hujan"] = (tabel["peluang_hujan"] * 100).round(0).astype(int).astype(str) + "%"
         tabel["Status"] = tabel["peluang_hujan"].map(prakiraan.level_dari_peluang)
+        kolom_cuaca = []
+        if "p_cerah" in tabel.columns:                      # ada bila latih_cuaca.py sudah dijalankan
+            persen_cuaca = [cuaca.persen_bulat([r[f"p_{k}"] for k, _, _ in cuaca.KELAS]) for _, r in tabel.iterrows()]
+            tabel["Kondisi"] = [" ".join(cuaca.kondisi(p)) for p in persen_cuaca]
+            for i, (_, nama, _) in enumerate(cuaca.KELAS):
+                tabel[nama] = [f"{p[i]}%" for p in persen_cuaca]
+            kolom_cuaca = ["Kondisi"] + [nama for _, nama, _ in cuaca.KELAS]
         tabel = tabel.rename(columns={"suhu": "Suhu (°C)", "kelembaban": "Kelembapan (%)",
                                       "curah_hujan": "Hujan (mm/jam)", "kec_angin": "Angin (m/s)",
                                       "jam_ke_depan": "+Jam"})
         st.dataframe(tabel[["Jam", "+Jam", "Suhu (°C)", "Kelembapan (%)", "Hujan (mm/jam)", "Angin (m/s)",
-                            "Peluang hujan", "Status"]].round(2), hide_index=True)
+                            "Peluang hujan", "Status"] + kolom_cuaca].round(2), hide_index=True)
 
     with st.expander("🔍 Seberapa tepat model ini? Uji pada 24 jam terakhir"):
         pilihan = [h for h in (1, 3, 6, 12) if h <= meta["horizon_maks"]]
@@ -386,7 +450,9 @@ elif page == "⚠️ Peringatan Dini":
     st.markdown('<div class="section-title">Linimasa 24 jam ke depan</div>', unsafe_allow_html=True)
     sel = "".join(
         f'<div class="sel-jam" style="background:{WARNA_LEVEL[prakiraan.level_dari_peluang(r.peluang_hujan)]}">'
-        f'{label_jam(r.waktu)}<br><b>{r.peluang_hujan * 100:.0f}%</b></div>' for r in pr.itertuples())
+        f'{label_jam(r.waktu)}<br>'
+        + (cuaca.kondisi(persen_cuaca(pr.iloc[i]))[0] + "<br>" if "p_cerah" in pr.columns else "")
+        + f'<b>{r.peluang_hujan * 100:.0f}%</b></div>' for i, r in enumerate(pr.itertuples()))
     st.markdown(sel, unsafe_allow_html=True)
     st.markdown('<div class="catatan">Hijau = Aman, oranye = Waspada, merah = Siaga. Angka = peluang hujan '
                 f'≥ {ambang:g} mm/jam pada jam itu.</div>', unsafe_allow_html=True)

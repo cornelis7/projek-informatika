@@ -34,6 +34,7 @@ import time
 import pandas as pd
 import requests
 
+import cuaca
 import konfig
 import prakiraan
 
@@ -187,27 +188,69 @@ def pesan_uji():
             "Jika kamu membaca ini, saluran notifikasi sudah terhubung.")
 
 
+def _persen_kategori(r):
+    """Persen tiap kategori cuaca (jumlah 100) untuk satu baris prakiraan, atau None bila belum ada model."""
+    if not hasattr(r, "p_cerah"):
+        return None
+    return cuaca.persen_bulat([getattr(r, f"p_{k}") for k, _, _ in cuaca.KELAS])
+
+
+def _baris_jam(r):
+    persen = _persen_kategori(r)
+    if persen is None:
+        kondisi, hujan = "", round(r.peluang_hujan * 100)
+    else:
+        ikon, nama = cuaca.kondisi(persen)
+        kondisi, hujan = f" {ikon} {nama}", sum(persen[cuaca.N_KERING:])
+    return f"{r.waktu:%H:%M}{kondisi} | hujan {hujan}% | {r.suhu:.0f}°C"
+
+
+def _saran(level):
+    return {"Siaga": "Saran: tunda kegiatan luar ruang bila bisa, amankan jemuran, waspadai genangan.",
+            "Waspada": "Saran: bawa payung atau jas hujan dan pantau pembaruan berikutnya.",
+            "Aman": "Saran: kegiatan luar ruang bisa berjalan seperti biasa."}[level]
+
+
 def susun_pesan(jenis, status, pr, ambang_mm, sekarang):
     """jenis: naik | pengingat | aman | pratinjau | demo"""
     level = status["level"]
-    p = status["peluang_maks"] * 100
-    jam = pd.Timestamp(status["waktu_puncak"]).strftime("%H:%M")
+    jendela = list(pr.iloc[:status["jendela"]].itertuples())
+    puncak = max(jendela, key=lambda r: r.peluang_hujan)
+    persen = _persen_kategori(puncak)
+    hujan = sum(persen[cuaca.N_KERING:]) if persen else round(puncak.peluang_hujan * 100)
+    jam = f"{puncak.waktu:%H:%M}"
+
     if jenis == "aman":
-        kepala = f"✅ Kembali aman — {konfig.NAMA_LOKASI}"
-        isi = (f"Peluang hujan ≥ {ambang_mm:g} mm/jam dalam {status['jendela']} jam ke depan "
-               f"sudah rendah (tertinggi {p:.0f}%).")
+        kepala = f"✅ KEMBALI AMAN — {konfig.NAMA_LOKASI}"
+        isi = f"Peluang hujan {status['jendela']} jam ke depan sudah rendah."
     else:
         awalan = {"naik": "", "pengingat": "(Pengingat) ", "pratinjau": "(Pratinjau) ",
                   "demo": "[UJI COBA, BUKAN PERINGATAN NYATA] "}[jenis]
         ikon = {"Aman": "✅ AMAN", "Waspada": "⚠️ WASPADA", "Siaga": "🚨 SIAGA"}[level]
-        kepala = f"{awalan}{ikon} — peluang hujan {konfig.NAMA_LOKASI}"
-        isi = (f"Peluang hujan ≥ {ambang_mm:g} mm/jam mencapai {p:.0f}% sekitar {jam} WIB "
-               f"({status['jam_ke_depan']} jam lagi).")
-    jam_ke_depan = [f"{r.waktu:%H:%M} {r.peluang_hujan * 100:.0f}%" for r in pr.iloc[:status["jendela"]].itertuples()]
-    baris = [" | ".join(jam_ke_depan[i:i + 3]) for i in range(0, len(jam_ke_depan), 3)]
-    return (f"{kepala}\n{isi}\n\nPeluang per jam:\n" + "\n".join(baris) +
-            "\n\nPrakiraan statistik dari data 24 jam terakhir, bukan peringatan resmi BMKG."
-            f"\nDiperbarui: {_tanggal(sekarang)} WIB")
+        kepala = f"{awalan}{ikon} — {konfig.NAMA_LOKASI}"
+        isi = f"Peluang hujan tertinggi sekitar {jam} WIB ({status['jam_ke_depan']} jam lagi)."
+
+    bagian = [kepala, isi, "",
+              f"Pukul {jam} (peluang hujan tertinggi per jam):",
+              f"🌧️ Hujan (≥ {ambang_mm:g} mm/jam): {hujan}%",
+              f"🌤️ Tidak hujan berarti: {100 - hujan}%"]
+    if persen:
+        bagian += ["", "Rincian 100%:"]
+        bagian += [f"{ikon} {nama}: {n}%" for (_, nama, ikon), n in zip(cuaca.KELAS, persen)]
+    bagian += ["", f"Perkiraan {status['jendela']} jam ke depan:"]
+    bagian += [_baris_jam(r) for r in jendela]
+    suhu = [r.suhu for r in jendela]
+    rentang = f"{min(suhu):.0f}–{max(suhu):.0f}" if round(min(suhu)) != round(max(suhu)) else f"{suhu[0]:.0f}"
+    bagian += ["", f"🌡️ Suhu {rentang}°C",
+               f"💧 Kelembapan rata-rata {sum(r.kelembaban for r in jendela) / len(jendela):.0f}%",
+               f"💨 Angin hingga {max(r.kec_angin for r in jendela) * 3.6:.0f} km/jam",
+               "", _saran("Aman" if jenis == "aman" else level),
+               "",
+               f"Status: Waspada bila peluang hujan ≥ {konfig.PELUANG_WASPADA:.0%}, "
+               f"Siaga bila ≥ {konfig.PELUANG_SIAGA:.0%}.",
+               "Prakiraan statistik dari data 24 jam terakhir, bukan peringatan resmi BMKG.",
+               f"Diperbarui: {_tanggal(sekarang)} WIB"]
+    return "\n".join(bagian)
 
 
 # ─── 4. Keputusan kirim atau tidak (fungsi murni, mudah diuji) ───────────────

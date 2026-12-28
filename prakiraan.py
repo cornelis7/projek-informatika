@@ -21,6 +21,7 @@ import pandas as pd
 import requests
 import xgboost as xgb
 
+import cuaca
 import konfig
 
 URL_FORECAST = "https://api.open-meteo.com/v1/forecast"
@@ -62,7 +63,10 @@ def muat_model():
         clf[h] = buka(f"{folder}/clf_h{h}.ubj")
         for t in meta["target"]:
             reg[(h, t)] = buka(f"{folder}/reg_h{h}_{t}.ubj")
-    return {"meta": meta, "reg": reg, "clf": clf, "kalibrasi": kalibrasi}
+    # Model kategori cuaca (latih_cuaca.py). Kalau belum ada, prakiraan tetap jalan tanpa kategori.
+    paths = {h: f"{folder}/cuaca_h{h}.ubj" for h in clf}
+    kategori = {h: buka(p) for h, p in paths.items()} if all(map(os.path.exists, paths.values())) else {}
+    return {"meta": meta, "reg": reg, "clf": clf, "kalibrasi": kalibrasi, "cuaca": kategori}
 
 
 # ─── 2. Data terkini ──────────────────────────────────────────────────────────
@@ -130,6 +134,11 @@ def _prediksi_horizon(model, jendela, t_akhir, h):
     if kal:
         p = float(np.interp(p, kal["x"], kal["y"]))
     hasil["peluang_hujan"] = min(max(p, 0.0), 1.0)
+
+    if model.get("cuaca"):
+        bagian = cuaca.bagi_peluang(model["cuaca"][h].predict(x)[0], hasil["peluang_hujan"])
+        for (kunci, _, _), nilai in zip(cuaca.KELAS, bagian):
+            hasil[f"p_{kunci}"] = float(nilai)
     return hasil
 
 

@@ -193,6 +193,8 @@ def main():
         evaluasi_peringatan.main()
     except Exception as e:                      # jangan sampai pelatihan yang sudah selesai ikut gagal
         print(f"[PERINGATAN] Evaluasi peringatan gagal: {e}. Jalankan manual: python evaluasi_peringatan.py")
+    import latih_cuaca                          # model kategori cuaca ikut dilatih ulang
+    latih_cuaca.main(a.horizon_maks, a.cepat)
     print("          Berikutnya: python -m streamlit run dashboard.py")
 
 

@@ -16,6 +16,11 @@ TIMEZONE  = "Asia/Jakarta"
 HORIZON_MAKS    = 24      # prakiraan sampai berapa jam ke depan
 AMBANG_HUJAN_MM = 1.0     # sebuah jam dihitung "hujan nyata" bila curah hujan >= ini (mm/jam)
 
+# ─── Kategori cuaca (setelah mengubah, jalankan: python latih_cuaca.py) ───────
+BATAS_GERIMIS_MM      = 0.1     # 0,1 sampai < 1 mm/jam  -> gerimis
+BATAS_HUJAN_LEBAT_MM  = 5.0     # >= 5 mm/jam -> hujan sedang-lebat (1 sampai < 5 = hujan ringan)
+BATAS_BERAWAN_PERSEN  = 30      # tanpa hujan: awan >= ini -> berawan, di bawahnya -> cerah
+
 # ─── Peringatan dini (NILAI CONTOH) ───────────────────────────────────────────
 # Peluang hasil model untuk kejadian langka (hujan >= 1 mm/jam) jarang sekali tinggi, jadi ambangnya kecil.
 # Nilai awal ini dipilih dengan melihat results/final_peringatan_kebijakan.csv (presisi & recall aturan
