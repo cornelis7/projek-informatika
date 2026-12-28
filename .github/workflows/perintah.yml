@@ -4,12 +4,14 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [telegram]
 
 permissions:
   contents: write
 
 concurrency:
-  group: notifikasi
+  group: perintah-${{ github.event.client_payload.update.update_id || 'poll' }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +27,16 @@ jobs:
       - name: Pasang dependensi
         run: pip install pandas numpy requests xgboost
 
-      - name: Proses perintah Telegram
+      - name: Balas perintah dari webhook
+        if: github.event_name == 'repository_dispatch'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_UPDATE: ${{ toJSON(github.event.client_payload.update) }}
+        run: python notifikasi.py --update-json
+
+      - name: Proses perintah Telegram (polling cadangan)
+        if: github.event_name != 'repository_dispatch'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -38,4 +49,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/status_notifikasi.json data/riwayat_peringatan.csv
-          git diff --cached --quiet || (git commit -m "Update perintah bot [skip ci]" && git push)
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update perintah bot [skip ci]"
+          git pull --rebase --quiet || true
+          git push || (git pull --rebase --quiet && git push)

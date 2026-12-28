@@ -415,8 +415,50 @@ def _balasan_perintah(perintah):
     return None
 
 
+def proses_update(u):
+    """Proses satu objek update Telegram (dari polling atau webhook): daftar pelanggan baru & balas perintah.
+    Mengembalikan (chat_id, baru)."""
+    state = baca_state()
+    try:
+        offset = int(state.get("update_offset") or 0)
+    except Exception:
+        offset = 0
+    uid = u.get("update_id")
+    if isinstance(uid, int) and uid < offset:
+        return None, False                     # duplikat/retry webhook
+    m = None
+    for kunci in ("message", "edited_message", "channel_post", "my_chat_member"):
+        m = u.get(kunci)
+        if m:
+            break
+    if not m or "chat" not in m:
+        return None, False
+    chat_id = str(m["chat"]["id"])
+    pelanggan = [str(x) for x in state.get("pelanggan", [])]
+    baru = chat_id not in pelanggan
+    if baru:
+        pelanggan.append(chat_id)
+        state["pelanggan"] = pelanggan
+    if isinstance(uid, int) and uid >= offset:
+        state["update_offset"] = uid + 1
+    simpan_state(state)
+    teks = (m.get("text") or "").strip()
+    perintah = None
+    if teks.startswith("/"):
+        perintah = teks.split()[0].split("@", 1)[0][1:].lower()
+    if perintah:
+        balasan = _balasan_perintah(perintah)
+        if balasan is None:
+            balasan = f"Perintah /{perintah} tidak dikenal.\n\n" + _teks_bantuan()
+        _kirim_ke(chat_id, balasan)
+    elif baru:
+        _kirim_ke(chat_id, "Halo! Anda terdaftar menerima peringatan dini hujan Semarang.\n\n" + _teks_bantuan())
+    return chat_id, baru
+
+
 def proses_perintah():
-    """Ambil pesan Telegram yang masuk, daftarkan pengirim baru, dan balas perintah (/simulasi, dll.).
+    """Ambil pesan Telegram yang masuk (polling getUpdates), daftarkan pengirim baru, dan balas perintah.
+    Tidak berjalan bila webhook Telegram aktif (pakai --update-json dari webhook).
     Mengembalikan daftar chat ID pelanggan baru."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
@@ -437,40 +479,11 @@ def proses_perintah():
         return []
     if not data.get("ok", False):
         return []
-    updates = data.get("result", [])
-    if not updates:
-        return []
-    pelanggan = [str(x) for x in state.get("pelanggan", [])]
-    baru, offset_baru = [], offset
-    for u in updates:
-        uid = u.get("update_id")
-        if isinstance(uid, int) and uid >= offset_baru:
-            offset_baru = uid + 1
-        m = None
-        for kunci in ("message", "edited_message", "channel_post", "my_chat_member"):
-            m = u.get(kunci)
-            if m:
-                break
-        if not m or "chat" not in m:
-            continue
-        chat_id = str(m["chat"]["id"])
-        if chat_id not in pelanggan:
-            pelanggan.append(chat_id)
+    baru = []
+    for u in data.get("result", []):
+        chat_id, baru_chat = proses_update(u)
+        if baru_chat and chat_id:
             baru.append(chat_id)
-        teks = (m.get("text") or "").strip()
-        perintah = None
-        if teks.startswith("/"):
-            perintah = teks.split()[0].split("@", 1)[0][1:].lower()
-        if perintah:
-            balasan = _balasan_perintah(perintah)
-            if balasan is None:
-                balasan = f"Perintah /{perintah} tidak dikenal.\n\n" + _teks_bantuan()
-            _kirim_ke(chat_id, balasan)
-        elif chat_id in baru:
-            _kirim_ke(chat_id, "Halo! Anda terdaftar menerima peringatan dini hujan Semarang.\n\n" + _teks_bantuan())
-    state["pelanggan"] = pelanggan
-    state["update_offset"] = offset_baru
-    simpan_state(state)
     return baru
 
 
@@ -669,8 +682,21 @@ def main():
     g.add_argument("--cari-chat-id", action="store_true", help="cari ID chat Telegram")
     g.add_argument("--status", action="store_true", help="tampilkan status dan riwayat singkat")
     g.add_argument("--perintah", action="store_true", help="proses perintah Telegram yang masuk (tanpa cek cuaca)")
+    p.add_argument("--update-json", nargs="?", const="-",
+                   help="proses satu update Telegram dari JSON (atau env TELEGRAM_UPDATE bila '-')")
     p.add_argument("--simulasi", action="store_true", help="tampilkan saja, tanpa mengirim dan tanpa mencatat")
     a = p.parse_args()
+
+    if a.update_json:
+        sumber = os.environ.get("TELEGRAM_UPDATE", "") if a.update_json == "-" else a.update_json
+        try:
+            u = json.loads(sumber)
+        except Exception as e:
+            print(f"JSON update tidak valid: {e}")
+            return
+        chat_id, baru = proses_update(u)
+        print(f"Update diproses. chat={chat_id or '-'} pelanggan_baru={'ya' if baru else 'tidak'}")
+        return
 
     if a.cari_chat_id:
         return cari_chat_id()
