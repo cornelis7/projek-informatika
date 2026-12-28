@@ -18,13 +18,18 @@ KELAS = [
 ]
 N_KERING = 3
 
+# Ambil dari konfig.py; nilai cadangan menjaga bila modul konfig lama masih ter-cache (mis. Streamlit Cloud).
+BATAS_GERIMIS_MM = getattr(konfig, "BATAS_GERIMIS_MM", 0.1)
+BATAS_HUJAN_LEBAT_MM = getattr(konfig, "BATAS_HUJAN_LEBAT_MM", 5.0)
+BATAS_BERAWAN_PERSEN = getattr(konfig, "BATAS_BERAWAN_PERSEN", 30)
+
 
 def beri_label(curah_hujan, tutupan_awan):
     """Nomor kategori (0..4) untuk tiap jam."""
     hujan, awan = np.asarray(curah_hujan), np.asarray(tutupan_awan)
     return np.select(
-        [hujan >= konfig.BATAS_HUJAN_LEBAT_MM, hujan >= konfig.AMBANG_HUJAN_MM,
-         hujan >= konfig.BATAS_GERIMIS_MM, awan >= konfig.BATAS_BERAWAN_PERSEN],
+        [hujan >= BATAS_HUJAN_LEBAT_MM, hujan >= konfig.AMBANG_HUJAN_MM,
+         hujan >= BATAS_GERIMIS_MM, awan >= BATAS_BERAWAN_PERSEN],
         [4, 3, 2, 1], default=0)
 
 
