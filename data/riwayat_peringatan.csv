@@ -46,3 +46,4 @@ waktu_cek,level,peluang_maks,waktu_puncak,jam_ke_depan,dikirim,alasan,saluran,ha
 2026-12-31T23:00:00,Waspada,0.1943,2027-01-01,1,True,masih Waspada (pengingat),Telegram,Telegram: 1/1 terkirim
 2027-01-01T05:00:00,Aman,0.076,2027-01-01 11:00:00,6,False,menunggu konfirmasi aman (1/2),,
 2027-01-01T10:00:00,Waspada,0.2555,2027-01-01 13:00:00,3,True,masih Waspada (pengingat),Telegram,Telegram: 1/1 terkirim
+2027-01-01T19:00:00,Aman,0.0872,2027-01-02,5,False,menunggu konfirmasi aman (1/2),,
