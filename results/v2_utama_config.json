@@ -19,7 +19,7 @@
   "waktu": "sincos",
   "n_seed": 5,
   "n_fitur_tabular": 148,
-  "n_sampel_uji": 6347,
+  "n_sampel_uji": 6552,
   "ambang_hujan": [
     1.0,
     5.0
